@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伯利恆時空管理局｜返航指令</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;color:#f8edd5;background:radial-gradient(ellipse at 50% 25%,#253347,#0a1120 60%,#050811);font:1rem/1.7 system-ui,sans-serif}
+main{position:relative;isolation:isolate;overflow:hidden;width:min(100%,540px);padding:clamp(24px,6vw,46px);border:1px solid #bfa26b;border-radius:20px;background:#0d1727;text-align:center;box-shadow:0 0 56px #caa36025}
+header{color:#e2c78e;letter-spacing:.15em}
+h1{margin:.4em 0;font-size:clamp(2rem,9vw,3.3rem);line-height:1.15}
+.signals{display:flex;justify-content:center;gap:24px;margin:33px 0 14px}
+.signals i{width:12px;height:12px;transform:rotate(45deg);background:#ffdfa1;box-shadow:0 0 17px #ffbf56;animation:light-in .42s ease-out backwards}
+.signals i:nth-child(1){animation-delay:.3s}
+.signals i:nth-child(2){animation-delay:.65s}
+.signals i:nth-child(3){animation-delay:1s}
+.scan{position:absolute;z-index:-1;inset:0;background:linear-gradient(transparent 40%,#ffdb8840 50%,transparent 60%);transform:translateY(110%);animation:scan 1.5s ease-out both}
+.status{color:#e2c78e}
+.instruction{margin:22px 0;padding:14px;border-block:1px solid #bfa26b80;color:#ffe4a7;font-size:1.17rem}
+p{margin:12px 0}
+a{color:#ffe4a7}
+[hidden]{display:none}
+@keyframes scan{from{transform:translateY(-110%)}}
+@keyframes light-in{from{opacity:0;scale:.4}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+<main>
+  <header>伯利恆時空管理局</header>
+  <section id="return-order" hidden>
+    <div class="scan" aria-hidden="true"></div>
+    <h1>返航指令</h1>
+    <p id="team-name"></p>
+    <div class="signals" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="status">情報回收 3／3</p>
+    <p>特派員，三份情報已全數回收。</p>
+    <p class="instruction"><strong>請全隊帶著三組答案返回樓上集合點。</strong></p>
+    <p>抵達後，領取傳送器，將三組答案輸入對應的檔案欄位。</p>
+    <p>待各隊就緒，聽到倒數指令後，同步發送。</p>
+  </section>
+  <section id="pending">
+    <h1>情報回收中</h1>
+    <p>完成三關後，返航指令將在此解鎖。</p>
+    <a id="resume" href="mission-a.html">返回任務</a>
+  </section>
+</main>
+<script>
+const routes = {blue: 'abc', gold: 'bca', green: 'cab'};
+const teams = {blue: '藍隊', gold: '金隊', green: '綠隊'};
+const requestedTeam = new URLSearchParams(location.search).get('team');
+const team = Object.hasOwn(routes, requestedTeam) ? requestedTeam : 'blue';
+const read = key => {
+  try { return JSON.parse(localStorage.getItem(key)); }
+  catch { return null; }
+};
+const complete = {
+  a: (read('bethlehem-a-cinematic-v3-' + team) ?? read('bethlehem-a-final-' + team))?.p === 5,
+  b: read('bethlehem-B-final-' + team)?.phase === 3,
+  c: read('bethlehem-c-final-' + team) === 3
+};
+const unfinished = [...routes[team]].find(mission => !complete[mission]);
+if (unfinished) {
+  document.getElementById('resume').href = 'mission-' + unfinished + '.html?team=' + team;
+} else {
+  document.getElementById('team-name').textContent = teams[team];
+  document.getElementById('pending').hidden = true;
+  document.getElementById('return-order').hidden = false;
+}
+</script>
+</html>
